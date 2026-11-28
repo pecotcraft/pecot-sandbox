@@ -17,9 +17,3 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo ok
-
-  version-plan:
-    name: version-plan
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo ok
