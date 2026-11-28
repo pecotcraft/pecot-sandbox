@@ -1,5 +1,5 @@
 # 試験環境を pecotcraft/pecot と比べるか、確かめで作ったものを片付ける。手順は pecot の plugins/pecot-workflow/CONTRIBUTING.md の「3. 試験環境」。
-# 変数 SANDBOX_OPS_APP_CLIENT_ID が空の間は job を飛ばす。
+# 変数 PECOT_SANDBOX_OPS_APP_CLIENT_ID が空の間は job を飛ばす。
 name: sandbox-ops
 run-name: sandbox-ops ${{ inputs.operation }} ${{ inputs.request_id }}
 
@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   diff:
-    if: ${{ inputs.operation == 'diff' && vars.SANDBOX_OPS_APP_CLIENT_ID != '' }}
+    if: ${{ inputs.operation == 'diff' && vars.PECOT_SANDBOX_OPS_APP_CLIENT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -63,8 +63,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.SANDBOX_OPS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SANDBOX_OPS_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.PECOT_SANDBOX_OPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PECOT_SANDBOX_OPS_APP_PRIVATE_KEY }}
           permission-contents: read
           permission-organization-projects: read
 
@@ -74,7 +74,7 @@ jobs:
         run: plugins/pecot-workflow/scripts/sandbox/sandbox-diff.sh
 
   sweep:
-    if: ${{ inputs.operation == 'sweep' && vars.SANDBOX_OPS_APP_CLIENT_ID != '' }}
+    if: ${{ inputs.operation == 'sweep' && vars.PECOT_SANDBOX_OPS_APP_CLIENT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -101,8 +101,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.SANDBOX_OPS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SANDBOX_OPS_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.PECOT_SANDBOX_OPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PECOT_SANDBOX_OPS_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-pull-requests: write
