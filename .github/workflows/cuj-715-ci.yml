@@ -1,6 +1,6 @@
 name: cuj-715-ci
 
-# A temporary CI for pecotcraft/pecot#715. It checks cuj-715/*.txt with the rules in the CUJ_715_RULES variable.
+# A temporary CI for pecotcraft/pecot#715. It checks cuj-715/*.txt with the rules in the CUJ_715_RULES secret, which the log masks.
 # A rule is one line: "prefix:<text>", "suffix:<text>" or "fail:<message>". The first rule that fails prints one error.
 on:
   pull_request:
@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Check the cuj-715 files
         env:
-          RULES: ${{ vars.CUJ_715_RULES }}
+          RULES: ${{ secrets.CUJ_715_RULES }}
         run: |
           shopt -s nullglob
           while IFS= read -r rule; do
