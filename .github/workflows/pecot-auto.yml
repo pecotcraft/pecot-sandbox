@@ -76,7 +76,7 @@ on:
   workflow_run:
     # pecot-auto:ci-workflows:begin
     # The names of your CI workflows. A name with no such workflow starts nothing.
-    workflows: ["cuj-715-ci"]
+    workflows: ["ci"]
     # pecot-auto:ci-workflows:end
     types: [completed]
 
