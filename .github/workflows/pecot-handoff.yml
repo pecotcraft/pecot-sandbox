@@ -29,8 +29,10 @@
 #     The id-token permission of the job is used only for this.
 # The pecot-review.yml workflow uses the same settings.
 #
-# Comments come from github-actions[bot], also when PECOT_AGENT_APP_* is set for the automated fix workflow.
-# The workflow token is narrowed by the job permissions to Issues: write, Pull requests: read, and Contents: read.
+# Comments come from github-actions[bot].
+# Setting PECOT_AGENT_APP_* for the automated fix workflow does not change who posts.
+# The job permissions narrow the workflow token.
+# It gets Issues: write, Pull requests: read, and Contents: read.
 # It also runs the official GitHub MCP server in Docker as "github-official".
 # The image is ghcr.io/github/github-mcp-server.
 # The server reads issues and pull requests, and adds or edits issue comments with that token. The runner needs Docker.

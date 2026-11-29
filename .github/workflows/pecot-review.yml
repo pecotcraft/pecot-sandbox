@@ -32,8 +32,9 @@
 #
 # The Claude GitHub App posts the inline comments. github-actions[bot] posts the findings list.
 # Setting PECOT_AGENT_APP_* for the automated fix workflow does not change who posts.
-# The workflow token is narrowed by the job permissions to Pull requests: write, Issues: read, and Contents: read.
-# The workflow also runs the official GitHub MCP server in Docker as "github-official" with that token.
+# The job permissions narrow the workflow token.
+# It gets Pull requests: write, Issues: read, and Contents: read.
+# The workflow also runs the official GitHub MCP server in Docker as "github-official".
 # The image is ghcr.io/github/github-mcp-server.
 # The server reads issues and pull requests, and adds or edits issue comments with that token. The runner needs Docker.
 #
