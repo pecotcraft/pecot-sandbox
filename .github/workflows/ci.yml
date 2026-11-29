@@ -16,6 +16,8 @@ jobs:
     name: ci-result
     runs-on: ubuntu-latest
     steps:
+      - if: github.event_name == 'pull_request'
+        run: sleep 240
       - run: echo ok
 
   version-plan:
