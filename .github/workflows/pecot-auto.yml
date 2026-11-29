@@ -158,26 +158,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # cuj 948: load pecot-w from pecotcraft/pecot.
+      # cuj 948: load pecot-w from the work branch of pecotcraft/pecot#948.
       - name: Check out pecot
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pecotcraft/pecot
-          ref: main
+          ref: claude/project-thread-wftiu0/948
           path: pecot-src
           persist-credentials: false
 
       - name: Hide pecot from git
         run: echo pecot-src >> .git/info/exclude
-
-      # cuj 948: make ci-fix write the body with a line break after each sentence.
-      - name: Break the body of ci-fix into lines
-        run: |
-          skill=pecot-src/plugins/pecot-workflow/skills/w-auto/SKILL.md
-          line='本文には、落ちたチェックの名前と、直した内容を書く。'
-          grep -qF "$line" "$skill"
-          sed -i "s/$line/${line}本文は、1 文ごとに改行して書き、文の間に空行を入れない。/" "$skill"
-          grep -F '1 文ごとに改行して書き' "$skill"
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
