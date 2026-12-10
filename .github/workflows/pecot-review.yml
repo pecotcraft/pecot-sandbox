@@ -301,3 +301,4 @@ jobs:
           review-has-token: ${{ steps.claude.outputs.github_token != '' }}
           execution-file: ${{ steps.claude.outputs.execution_file }}
           since: ${{ steps.start.outputs.time }}
+# cuj: レビューの雛形を変える
