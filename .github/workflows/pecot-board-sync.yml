@@ -1,4 +1,4 @@
-# pecot-workflow-template: board-sync 3
+# pecot-workflow-template: board-sync 2
 #
 # Place this file at .github/workflows/pecot-board-sync.yml in your repository.
 # `workflow_install` (name: board-sync) places it and pins the pecot actions to a commit SHA.
@@ -31,14 +31,12 @@
 # The pecot actions are pinned to a commit SHA, with the release tag in the comment after it.
 # Dependabot can update them when .github/dependabot.yml has the github-actions ecosystem.
 #
-# A PR event runs this file as it is in the PR merged into its base branch.
-# The jobs check out the default branch, which holds the project settings, never the code of the PR.
-# PRs from forks get no secrets, so both jobs skip them.
-# A PR with a merge conflict starts no run, so the board waits for the next run.
+# pull_request_target runs the workflow from the default branch.
+# Secrets are passed to PRs from forks, so this workflow never checks out code from a PR.
 name: pecot board sync
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, closed, ready_for_review, converted_to_draft]
   issues:
     types: [closed, reopened]
@@ -58,7 +56,7 @@ jobs:
     if: >-
       ${{
         (vars.PECOT_BOARD_SYNC_APP_CLIENT_ID != '' || vars.PECOT_BOARD_SYNC_USE_PAT == 'true') &&
-        github.event_name == 'pull_request' &&
+        github.event_name == 'pull_request_target' &&
         github.event.action == 'closed' &&
         github.event.pull_request.merged &&
         github.event.pull_request.head.repo.full_name == github.repository
@@ -70,11 +68,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      # The default branch holds the project settings. A PR event would check out the merge commit.
+      # No ref: the default branch is checked out, which holds the project settings.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       - name: Check the head branch
@@ -87,7 +84,7 @@ jobs:
       # The board cannot be read with this token, so moving the cards only warns. The sync job moves them.
       - name: Finish the merged PR
         if: ${{ steps.branch.outputs.ok == 'true' }}
-        uses: pecotcraft/pecot/actions/session-finish@08ce7e0cb4832ad26b4435785584d19671c26a57
+        uses: pecotcraft/pecot/actions/session-finish@b34b4db860e4ebbe8b2452149c15babfdab071d5
         with:
           token: ${{ github.token }}
           pr: ${{ github.event.pull_request.number }}
@@ -97,24 +94,17 @@ jobs:
     # A job-level if cannot read secrets, so variables tell whether a token is set up.
     # Runs started by Dependabot are skipped because secrets are not always passed to them.
     # The actor is whoever started the run, so a human merging a Dependabot PR still runs.
-    if: >-
-      ${{
-        !cancelled() &&
-        (vars.PECOT_BOARD_SYNC_APP_CLIENT_ID != '' || vars.PECOT_BOARD_SYNC_USE_PAT == 'true') &&
-        github.actor != 'dependabot[bot]' &&
-        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-      }}
+    if: ${{ !cancelled() && (vars.PECOT_BOARD_SYNC_APP_CLIENT_ID != '' || vars.PECOT_BOARD_SYNC_USE_PAT == 'true') && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
       group: pecot-board-sync
       cancel-in-progress: false
     steps:
-      # The default branch holds the project settings. A PR event would check out the merge commit.
+      # No ref: the default branch is checked out, which holds the project settings.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       - name: Generate GitHub App token
@@ -131,6 +121,6 @@ jobs:
           permission-contents: read
 
       - name: Sync the board
-        uses: pecotcraft/pecot/actions/board-sync@08ce7e0cb4832ad26b4435785584d19671c26a57
+        uses: pecotcraft/pecot/actions/board-sync@b34b4db860e4ebbe8b2452149c15babfdab071d5
         with:
           token: ${{ steps.app-token.outputs.token || secrets.PECOT_BOARD_SYNC_TOKEN }}
