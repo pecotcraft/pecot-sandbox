@@ -199,7 +199,7 @@ jobs:
 
       - name: Set up Node.js
         if: ${{ (github.event_name == 'pull_request' && steps.first.outputs.ok != 'false') || steps.pr.outputs.ok == 'true' }}
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.22.1"
           # This job holds secrets, so the npm cache is neither restored nor saved.
@@ -210,19 +210,10 @@ jobs:
       # Give each step the same if as the steps above.
       # pecot-review:prepare:end
 
-      - name: Check out the pecot working tree
-        if: ${{ (github.event_name == 'pull_request' && steps.first.outputs.ok != 'false') || steps.pr.outputs.ok == 'true' }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pecotcraft/pecot
-          ref: c32c9e6a7c35641023327d9c4b4bc485d798b51a
-          path: pecot-src
-          persist-credentials: false
-
       - name: Review
         id: claude
         if: ${{ (github.event_name == 'pull_request' && steps.first.outputs.ok != 'false') || steps.pr.outputs.ok == 'true' }}
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         env:
           PECOT_GITHUB_COM_TOKEN: ${{ github.token }}
           CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
@@ -235,7 +226,7 @@ jobs:
           anthropic_workspace_id: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && vars.PECOT_AGENT_ANTHROPIC_WORKSPACE_ID || '' }}
           # Without an API key the classifier is skipped; post every inline comment at once.
           classify_inline_comments: "false"
-          plugin_marketplaces: ./pecot-src
+          plugin_marketplaces: https://github.com/pecotcraft/pecot.git
           plugins: pecot-w@pecot
           allowed_bots: ${{ join(fromJSON(vars.PECOT_REVIEW_ALLOWED_BOTS || '[]'), ',') }}
           prompt: /pecot-w:w-review ${{ github.repository }}/${{ github.event.pull_request.number || github.event.issue.number }}${{ vars.PECOT_REVIEW_PROJECT != '' && format(' project={0}', vars.PECOT_REVIEW_PROJECT) || '' }}
@@ -288,7 +279,7 @@ jobs:
 
       - name: Finish
         if: ${{ always() && steps.first.outputs.ok != 'false' }}
-        uses: pecotcraft/pecot/actions/review-finish@c32c9e6a7c35641023327d9c4b4bc485d798b51a
+        uses: pecotcraft/pecot/actions/review-finish@main
         env:
           PECOT_REVIEW_TRIGGER_PHRASE: ${{ vars.PECOT_REVIEW_TRIGGER_PHRASE }}
         with:
