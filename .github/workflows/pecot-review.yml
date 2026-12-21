@@ -215,7 +215,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pecotcraft/pecot
-          ref: 496c33ad21c9726077a2c4d6b31ee74586343eae
+          ref: 719e7db613f592d83472b2f9ce641f23bba13f76
           path: pecot-src
           persist-credentials: false
 
@@ -288,7 +288,7 @@ jobs:
 
       - name: Finish
         if: ${{ always() && steps.first.outputs.ok != 'false' }}
-        uses: pecotcraft/pecot/actions/review-finish@496c33ad21c9726077a2c4d6b31ee74586343eae
+        uses: pecotcraft/pecot/actions/review-finish@719e7db613f592d83472b2f9ce641f23bba13f76
         env:
           PECOT_REVIEW_TRIGGER_PHRASE: ${{ vars.PECOT_REVIEW_TRIGGER_PHRASE }}
         with:
