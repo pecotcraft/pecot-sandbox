@@ -104,7 +104,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pecotcraft/pecot
-          ref: b22cbe9790bd93f1c4a96e8dd4039e4664dc2681
+          ref: 159d5a1121bcf625f8cce4d7e9cb0040324aa637
           path: pecot-src
           persist-credentials: false
 
