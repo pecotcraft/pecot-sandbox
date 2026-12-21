@@ -1,11 +1,11 @@
-# pecot-workflow-template: handoff 7
+# pecot-workflow-template: handoff 6
 #
 # Place this file at .github/workflows/pecot-handoff.yml in your repository.
 #
 # This workflow runs the pecot w-handoff skill with claude-code-action after a PR is merged.
 # It compares the merged changes with the plan of each closed issue.
 # Then it posts a merge-diff comment on the parent Epic of the issue.
-# It posts precede-notify comments on the open sub-issues that the merged changes affect.
+# When a speckit task changes what later tasks rely on, it posts precede-notify comments on them.
 # When no closed issue has a parent Epic, it posts nothing.
 # It never pushes, merges, closes, or edits files. It reads the PR with gh pr diff and gh pr view.
 # Other commands that need approval are denied.
@@ -78,7 +78,7 @@ jobs:
     env:
       # The official GitHub MCP server reads issues and pull requests, and comments on issues.
       # Claude Code expands ${PECOT_GITHUB_COM_TOKEN} from the step env.
-      PECOT_HANDOFF_GITHUB_MCP: '{"mcpServers":{"github-official":{"type":"stdio","command":"docker","args":["run","-i","--rm","-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_HOST","-e","GITHUB_TOOLS","ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${PECOT_GITHUB_COM_TOKEN}","GITHUB_HOST":"${{ github.server_url }}","GITHUB_TOOLS":"issue_read,add_issue_comment,update_issue_comment,pull_request_read"}}}}'
+      PECOT_HANDOFF_GITHUB_MCP: '{"mcpServers":{"github-official":{"type":"stdio","command":"docker","args":["run","-i","--rm","-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_HOST","-e","GITHUB_TOOLS","-e","GITHUB_FEATURES","ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${PECOT_GITHUB_COM_TOKEN}","GITHUB_HOST":"${{ github.server_url }}","GITHUB_TOOLS":"issue_read,issue_dependency_read,add_issue_comment,update_issue_comment,pull_request_read","GITHUB_FEATURES":"issue_dependencies"}}}}'
     steps:
       # The default branch holds the project settings. A PR event would check out the merge commit.
       - name: Checkout
@@ -94,14 +94,6 @@ jobs:
           # This job holds secrets, so the npm cache is neither restored nor saved.
           package-manager-cache: false
 
-      - name: Check out the pecot working tree
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pecotcraft/pecot
-          ref: 719e7db613f592d83472b2f9ce641f23bba13f76
-          path: pecot-src
-          persist-credentials: false
-
       - name: Hand off
         id: claude
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -116,7 +108,7 @@ jobs:
           anthropic_workspace_id: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && vars.PECOT_AGENT_ANTHROPIC_WORKSPACE_ID || '' }}
           # Not empty: the workflow token is used, so the Claude GitHub App is not needed.
           github_token: ${{ github.token }}
-          plugin_marketplaces: ./pecot-src
+          plugin_marketplaces: https://github.com/pecotcraft/pecot.git
           plugins: pecot-w@pecot
           prompt: /pecot-w:w-handoff ${{ github.repository }}/${{ github.event.pull_request.number }}${{ vars.PECOT_HANDOFF_PROJECT != '' && format(' project={0}', vars.PECOT_HANDOFF_PROJECT) || '' }}
           # The hook writes the effort level in use, which the record step shows. It returns nothing.
@@ -129,7 +121,7 @@ jobs:
             --effort ${{ vars.PECOT_HANDOFF_EFFORT || 'medium' }}
             --max-turns ${{ vars.PECOT_HANDOFF_MAX_TURNS || '30' }}
             --mcp-config '${{ env.PECOT_HANDOFF_GITHUB_MCP }}'
-            --allowedTools "Read,mcp__plugin_pecot-w_pecot-workflow__issue_comment_check,mcp__github-official__issue_read,mcp__github-official__pull_request_read,mcp__github-official__add_issue_comment,mcp__github-official__update_issue_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --allowedTools "Read,mcp__plugin_pecot-w_pecot-workflow__issue_comment_check,mcp__github-official__issue_read,mcp__github-official__pull_request_read,mcp__github-official__issue_dependency_read,mcp__github-official__add_issue_comment,mcp__github-official__update_issue_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
             --disallowedTools "Edit,Write,NotebookEdit,AskUserQuestion,Agent,WebFetch,WebSearch,Bash(git clone:*),Read(//proc/**)"
 
       # Tool inputs carry text that Claude wrote from the diff, so each one goes in a code span.
