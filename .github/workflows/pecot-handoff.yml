@@ -1,4 +1,4 @@
-# pecot-workflow-template: handoff 8
+# pecot-workflow-template: handoff 7
 #
 # Place this file at .github/workflows/pecot-handoff.yml in your repository.
 #
@@ -10,8 +10,7 @@
 # It never pushes, merges, closes, or edits files. It reads the PR with gh pr diff and gh pr view.
 # Other commands that need approval are denied.
 # Running it again posts the comments again.
-# PRs from forks are skipped.
-# PRs opened by bots are skipped, except bots in PECOT_HANDOFF_ALLOWED_BOTS.
+# PRs from forks and PRs opened by bots are skipped.
 #
 # A PR event runs this file as it is in the PR merged into its base branch.
 # The job checks out the default branch, never the code of the PR.
@@ -43,8 +42,6 @@
 #   PECOT_HANDOFF_EFFORT sets the effort level (low/medium/high/xhigh/max). The default is "medium".
 #   PECOT_HANDOFF_MAX_TURNS limits the turns of the main agent. The default is 30.
 #   PECOT_HANDOFF_TIMEOUT_MINUTES limits the job time in minutes. The default is 20.
-#   PECOT_HANDOFF_ALLOWED_BOTS lists bots whose PRs are handed off. The default is [].
-#     Write it as a JSON array, for example ["my-app[bot]"].
 #   PECOT_HANDOFF_PROJECT names the pecot project config to use. The default is unset.
 #     Set it when the repository is in two or more configs under .pecot/config/projects.
 #     Write the file name without .json.
@@ -68,10 +65,7 @@ jobs:
       ${{
         github.event.pull_request.merged &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        (
-          github.event.pull_request.user.type != 'Bot' ||
-          contains(fromJSON(vars.PECOT_HANDOFF_ALLOWED_BOTS || '[]'), github.event.pull_request.user.login)
-        )
+        github.event.pull_request.user.type != 'Bot'
       }}
     runs-on: ubuntu-latest
     # Variables are strings, and timeout-minutes needs a number.
@@ -100,14 +94,6 @@ jobs:
           # This job holds secrets, so the npm cache is neither restored nor saved.
           package-manager-cache: false
 
-      - name: Check out the pecot working tree
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pecotcraft/pecot
-          ref: b22cbe9790bd93f1c4a96e8dd4039e4664dc2681
-          path: pecot-src
-          persist-credentials: false
-
       - name: Hand off
         id: claude
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -122,9 +108,8 @@ jobs:
           anthropic_workspace_id: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && vars.PECOT_AGENT_ANTHROPIC_WORKSPACE_ID || '' }}
           # Not empty: the workflow token is used, so the Claude GitHub App is not needed.
           github_token: ${{ github.token }}
-          plugin_marketplaces: ./pecot-src
+          plugin_marketplaces: https://github.com/pecotcraft/pecot.git
           plugins: pecot-w@pecot
-          allowed_bots: ${{ join(fromJSON(vars.PECOT_HANDOFF_ALLOWED_BOTS || '[]'), ',') }}
           prompt: /pecot-w:w-handoff ${{ github.repository }}/${{ github.event.pull_request.number }}${{ vars.PECOT_HANDOFF_PROJECT != '' && format(' project={0}', vars.PECOT_HANDOFF_PROJECT) || '' }}
           # The hook writes the effort level in use, which the record step shows. It returns nothing.
           settings: >-
