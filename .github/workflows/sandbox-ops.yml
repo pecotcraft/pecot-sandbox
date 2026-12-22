@@ -71,7 +71,7 @@ jobs:
       - name: Compare the sandbox
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: plugins/pecot-workflow/scripts/sandbox/sandbox-diff.sh
+        run: plugins/pecot-workflow/cli/bin/sandbox-diff.sh
 
   sweep:
     if: ${{ inputs.operation == 'sweep' && vars.PECOT_SANDBOX_OPS_APP_CLIENT_ID != '' }}
@@ -121,4 +121,4 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           fi
-          plugins/pecot-workflow/scripts/sandbox/sandbox-sweep.sh "${args[@]}"
+          plugins/pecot-workflow/cli/bin/sandbox-sweep.sh "${args[@]}"
