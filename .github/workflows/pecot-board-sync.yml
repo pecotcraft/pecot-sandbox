@@ -87,7 +87,7 @@ jobs:
       # The board cannot be read with this token, so moving the cards only warns. The sync job moves them.
       - name: Finish the merged PR
         if: ${{ steps.branch.outputs.ok == 'true' }}
-        uses: pecotcraft/pecot/actions/session-finish@159d5a1121bcf625f8cce4d7e9cb0040324aa637
+        uses: pecotcraft/pecot/actions/session-finish@4e2b55343eb0bacf74597d02fcfe501530b342be
         with:
           token: ${{ github.token }}
           pr: ${{ github.event.pull_request.number }}
@@ -131,6 +131,6 @@ jobs:
           permission-contents: read
 
       - name: Sync the board
-        uses: pecotcraft/pecot/actions/board-sync@159d5a1121bcf625f8cce4d7e9cb0040324aa637
+        uses: pecotcraft/pecot/actions/board-sync@4e2b55343eb0bacf74597d02fcfe501530b342be
         with:
           token: ${{ steps.app-token.outputs.token || secrets.PECOT_BOARD_SYNC_TOKEN }}
