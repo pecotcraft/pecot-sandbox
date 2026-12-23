@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
 
       - name: Run the operation
-        uses: pecotcraft/pecot/actions/github-ops@74f554f5b302a4c8fe32f7e9d2342d3de32f9417
+        uses: pecotcraft/pecot/actions/github-ops@main
         with:
           token: ${{ github.token }}
           operation: ${{ inputs.operation }}
@@ -137,7 +137,9 @@ jobs:
         with:
           persist-credentials: false
 
-      # Without the variable, the operation runs without a token and its result line says github-auth.
+      # Without the variable, the project operations run without a token.
+      # Their result line says github-auth.
+      # workflow-doctor still reports the settings.
       - name: Generate GitHub App token
         id: app-token
         if: ${{ vars.PECOT_WORKFLOW_APP_CLIENT_ID != '' }}
@@ -157,7 +159,7 @@ jobs:
           permission-actions-variables: ${{ inputs.operation == 'workflow-doctor' && 'read' || '' }}
 
       - name: Run the operation
-        uses: pecotcraft/pecot/actions/github-ops@74f554f5b302a4c8fe32f7e9d2342d3de32f9417
+        uses: pecotcraft/pecot/actions/github-ops@main
         with:
           token: ${{ steps.app-token.outputs.token }}
           operation: ${{ inputs.operation }}
@@ -199,7 +201,7 @@ jobs:
           persist-credentials: false
 
       - name: Run the operation
-        uses: pecotcraft/pecot/actions/github-ops@74f554f5b302a4c8fe32f7e9d2342d3de32f9417
+        uses: pecotcraft/pecot/actions/github-ops@main
         with:
           token: ${{ github.token }}
           attach-token: ${{ secrets.PECOT_ATTACH_TOKEN }}
@@ -221,7 +223,7 @@ jobs:
           persist-credentials: false
 
       - name: Run the operation
-        uses: pecotcraft/pecot/actions/github-ops@74f554f5b302a4c8fe32f7e9d2342d3de32f9417
+        uses: pecotcraft/pecot/actions/github-ops@main
         with:
           token: ${{ github.token }}
           operation: ${{ inputs.operation }}
