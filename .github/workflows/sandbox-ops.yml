@@ -1,4 +1,4 @@
-# 試験環境を pecotcraft/pecot と比べるか、確かめで作ったものを片付ける。手順は pecot の plugins/pecot-workflow/CONTRIBUTING.md の「3. 試験環境」。
+# テスト環境（ボード 3）を pecotcraft/pecot と比べるか、確かめで作ったものを片付ける。元は pecotcraft/pecot の libs/ci/src/sandbox-ops.yml で、libs/ci/bin/sandbox-workflows-sync.sh が写す。
 # 変数 PECOT_SANDBOX_OPS_APP_CLIENT_ID が空の間は job を飛ばす。
 name: sandbox-ops
 run-name: sandbox-ops ${{ inputs.operation }} ${{ inputs.request_id }}
@@ -71,6 +71,8 @@ jobs:
       - name: Compare the sandbox
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PECOT_SANDBOX_REPOSITORY: ${{ github.repository }}
+          PECOT_SANDBOX_PROJECT_NUMBER: '3'
         run: plugins/pecot-workflow/cli/bin/sandbox-diff.sh
 
   sweep:
@@ -111,6 +113,8 @@ jobs:
       - name: Clean up the sandbox
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PECOT_SANDBOX_REPOSITORY: ${{ github.repository }}
+          PECOT_SANDBOX_PROJECT_NUMBER: '3'
           ISSUE: ${{ inputs.issue }}
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
