@@ -1,0 +1,21 @@
+name: probe-1560
+on:
+  push:
+    branches: [claude/project-thread-rmpc5t]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "== repository permissions with installation token"
+          gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions'
+          echo "== conversions without authentication"
+          curl -s -w '\n%{http_code}\n' -X POST https://api.github.com/app-manifests/pecot-invalid-code/conversions
+          echo "== conversions with installation token"
+          curl -s -w '\n%{http_code}\n' -X POST -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/app-manifests/pecot-invalid-code/conversions
