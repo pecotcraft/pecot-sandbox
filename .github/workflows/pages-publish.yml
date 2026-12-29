@@ -1,0 +1,22 @@
+name: pages-publish
+on:
+  push:
+    branches:
+      - claude/project-thread-lrhh0v
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PREVIEWS: '{"1405":"c715c91d6a120bff256804bf64dbf8188772d443"}'
+        run: python3 libs/ci/src/pages_site/previews.py --repo "$REPO" --previews
+          "$PREVIEWS"
