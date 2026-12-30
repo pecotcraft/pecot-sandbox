@@ -3,32 +3,14 @@ on:
   push:
     branches: [claude/project-thread-94r2pd]
 permissions: {}
-env:
-  TAG: cuj/1784-7kq2
-  GH_REPO: ${{ github.repository }}
-  GH_TOKEN: ${{ github.token }}
 jobs:
-  given:
+  cleanup:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Create release without package
-        run: gh release create "$TAG" --target main --prerelease --title "[$TAG]" --notes "pecotcraft/pecot#1784"
-  attach:
-    needs: given
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: write
-      packages: read
-    steps:
-      - name: Attach package and dispatch workflow
-        run: |
-          set -x
-          gh release view "$TAG" --json assets --jq '.assets | length'
-          mkdir package && echo '{"name":"cuj-1784","version":"0.0.0"}' > package/package.json
-          tar -czf cuj-1784-0.0.0.tgz package
-          gh release upload "$TAG" cuj-1784-0.0.0.tgz --clobber
-          gh release view "$TAG" --json assets --jq '.assets[].name'
-          gh workflow run sandbox-ops.yml -f operation=diff -f request_id=1784-7kq2-dispatched --ref "$TAG"
+      - name: Delete release and tag
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete cuj/1784-7kq2 --cleanup-tag --yes
