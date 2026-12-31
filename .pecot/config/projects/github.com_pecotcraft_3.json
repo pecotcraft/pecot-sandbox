@@ -32,7 +32,7 @@
     {
       "owner": "pecotcraft",
       "name": "pecot-sandbox",
-      "develop_branch": "main",
+      "develop_branch": "cuj/1333-k3f7/base",
       "release_branch": "main"
     }
   ]
