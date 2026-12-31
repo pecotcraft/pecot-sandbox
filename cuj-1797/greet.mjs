@@ -1,3 +1,3 @@
 export function greet(name) {
-  return `Hello, ${nam}.`
+  return `Hello, ${nane}.`
 }
