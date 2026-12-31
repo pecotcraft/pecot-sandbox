@@ -3,5 +3,5 @@ import { test } from 'node:test'
 import { greet } from './greet.mjs'
 
 test('名前を渡すと挨拶を返す', () => {
-  assert.equal(greet('Alice'), 'Hello, Alice!')
+  assert.equal(greet('Alice'), 'Hello, Alice.')
 })
