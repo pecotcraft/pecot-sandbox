@@ -127,7 +127,7 @@ jobs:
       PECOT_REVIEW_GITHUB_MCP: '{"mcpServers":{"github-official":{"type":"stdio","command":"docker","args":["run","-i","--rm","-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_HOST","-e","GITHUB_TOOLS","ghcr.io/github/github-mcp-server:v2.3.0@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${PECOT_GITHUB_COM_TOKEN}","GITHUB_HOST":"${{ github.server_url }}","GITHUB_TOOLS":"issue_read,add_issue_comment,update_issue_comment,pull_request_read"}}}}'
       # pecot-review:allowed-tools:begin
       # Tools that your preparation steps need, separated by commas.
-      PECOT_REVIEW_EXTRA_ALLOWED_TOOLS: ""
+      PECOT_REVIEW_EXTRA_ALLOWED_TOOLS: "Bash"
       # pecot-review:allowed-tools:end
       # Claude Code expands ${CONTEXT7_API_KEY} from the Review step.
       PECOT_REVIEW_CONTEXT7: '{"mcpServers":{"context7":{"type":"http","url":"https://mcp.context7.com/mcp"}}}'
