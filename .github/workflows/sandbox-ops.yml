@@ -1,4 +1,4 @@
-# テスト環境（ボード 3）を pecotcraft/pecot と比べるか、確かめで作ったものを片付ける。元は pecotcraft/pecot の libs/ci/src/sandbox-ops.yml で、libs/ci/bin/sandbox-workflows-sync.sh が写す。
+# テスト環境（ボード 3）を pecotcraft/pecot と比べるか、確かめで作ったものを片付ける。元は pecotcraft/pecot の tools/ci/src/sandbox-ops.yml。tools/ci/bin/sandbox-workflows-sync.sh が写す。
 # 変数 PECOT_SANDBOX_OPS_APP_CLIENT_ID が空の間は job を飛ばす。
 name: sandbox-ops
 run-name: sandbox-ops ${{ inputs.operation }} ${{ inputs.request_id }}
