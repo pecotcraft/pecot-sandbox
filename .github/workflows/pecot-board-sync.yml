@@ -94,7 +94,7 @@ jobs:
       # The board cannot be read with this token, so moving the cards only warns. The sync job moves them.
       - name: Finish the merged PR
         if: ${{ steps.branch.outputs.ok == 'true' }}
-        uses: pecotcraft/pecot/packages/pecot-actions/session-finish@212061f125889ec02cede4759b67f712e6b1741e
+        uses: pecotcraft/pecot/actions/session-finish@pecot-actions/v4.0.2
         with:
           token: ${{ github.token }}
           pr: ${{ github.event.pull_request.number }}
@@ -142,6 +142,6 @@ jobs:
           skip-token-revoke: ${{ env.PECOT_RATE_LIMITED == 'true' }}
 
       - name: Sync the board
-        uses: pecotcraft/pecot/packages/pecot-actions/board-sync@212061f125889ec02cede4759b67f712e6b1741e
+        uses: pecotcraft/pecot/actions/board-sync@pecot-actions/v4.0.2
         with:
           token: ${{ steps.app-token.outputs.token || secrets.PECOT_BOARD_SYNC_TOKEN }}
